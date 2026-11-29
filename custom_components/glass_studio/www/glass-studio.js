@@ -9,7 +9,7 @@
  *  2. <glass-studio-panel> is the "Glass" sidebar panel where the user picks a
  *     background, uploads their own and tunes the glass.
  */
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const BASE = "/glass_studio";
 const THEME_NAME = "Glass Studio";
 const USER_KEY = "glass_studio";
