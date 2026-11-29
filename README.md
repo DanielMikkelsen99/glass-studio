@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
+  <img src="images/logo.png" alt="Glass Studio" height="96">
+</picture>
+
 # Glass Studio for Home Assistant
 
 A glass theme for Home Assistant where every user picks their own background: choose one of ten built-in wallpapers made for glass, or upload your own photo. The glass adapts to the background, so text stays readable on light and dark images.
@@ -15,6 +20,7 @@ A glass theme for Home Assistant where every user picks their own background: ch
   - Sliders for blur, glass density and colour boost, with a live preview
   - **Readability**: automatically darkens bright images in dark mode and lightens dark ones in light mode
   - **An accent colour taken from the background**, or the theme default, or one you pick
+- **Finds dashboards that hide your background.** A view or dashboard with its own `background` setting covers the theme. The panel lists them, and an administrator can switch each one to the Glass background with one tap. The old background is saved, so **Undo** puts it back.
 - **Per user**: settings are stored in your Home Assistant user profile and follow you to every device. A wall tablet can use its own user with its own background.
 - **No dependencies.** If [card-mod](https://github.com/thomasloven/lovelace-card-mod) is installed, the theme uses it to keep drop-down menus inside cards correctly aligned. [Bubble Card](https://github.com/Clooos/Bubble-Card) is styled too.
 

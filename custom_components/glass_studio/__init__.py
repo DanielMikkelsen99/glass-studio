@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import shutil
 from pathlib import Path
@@ -35,8 +36,16 @@ HERE = Path(__file__).parent
 DATA_STATIC = f"{DOMAIN}_static_registered"
 
 
+def _file_hash() -> str:
+    return hashlib.sha1((HERE / "www" / JS_FILE).read_bytes()).hexdigest()[:8]
+
+
+_HASH = _file_hash()
+
+
 def _js_url() -> str:
-    return f"{URL_BASE}/{JS_FILE}?v={VERSION}"
+    # The content hash busts browser caches even when files change between releases.
+    return f"{URL_BASE}/{JS_FILE}?v={VERSION}-{_HASH}"
 
 
 def _install_theme(config_dir: str) -> bool:

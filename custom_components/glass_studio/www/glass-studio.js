@@ -9,7 +9,7 @@
  *  2. <glass-studio-panel> is the "Glass" sidebar panel where the user picks a
  *     background, uploads their own and tunes the glass.
  */
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const BASE = "/glass_studio";
 const THEME_NAME = "Glass Studio";
 const USER_KEY = "glass_studio";
@@ -371,6 +371,16 @@ const T = {
     lights: "3 lys tændt",
     temp: "Temperatur",
     editing: "Redigerer",
+    dashTitle: "Dashboards med egen baggrund",
+    dashIntro: "Disse dashboards har deres egen baggrund, som skjuler din Glass-baggrund.",
+    dashViews: (n) => (n === 1 ? "1 visning" : `${n} visninger`),
+    dashWhole: "hele dashboardet",
+    dashFix: "Brug Glass",
+    dashFixAll: "Brug Glass på alle",
+    dashUndo: "Fortryd",
+    dashUndoText: "Glass-baggrunden bruges nu her. Den gamle baggrund er gemt.",
+    dashAdmin: "Kun en administrator kan ændre dashboards. Bed en administrator om at åbne Glass og trykke “Brug Glass”.",
+    dashError: "Kunne ikke gemme dashboardet",
   },
   en: {
     title: "Glass",
@@ -404,6 +414,16 @@ const T = {
     lights: "3 lights on",
     temp: "Temperature",
     editing: "Editing",
+    dashTitle: "Dashboards with their own background",
+    dashIntro: "These dashboards set their own background, which hides your Glass background.",
+    dashViews: (n) => (n === 1 ? "1 view" : `${n} views`),
+    dashWhole: "whole dashboard",
+    dashFix: "Use Glass",
+    dashFixAll: "Use Glass on all",
+    dashUndo: "Undo",
+    dashUndoText: "The Glass background is used here now. The old background is saved.",
+    dashAdmin: "Only an administrator can change dashboards. Ask an administrator to open Glass and tap “Use Glass”.",
+    dashError: "Could not save the dashboard",
   },
 };
 
@@ -430,6 +450,83 @@ async function prepareUpload(file) {
   return { blob, name, analysis };
 }
 
+/* ---------- Dashboards that override the theme background ---------- */
+
+const BACKUP_KEY = "glass_studio_backgrounds";
+const viewKey = (v, i) => (v && v.path ? `path:${v.path}` : `index:${i}`);
+
+async function scanDashboards(hass) {
+  let list = [];
+  try {
+    list = await hass.callWS({ type: "lovelace/dashboards/list" });
+  } catch (e) {
+    list = [];
+  }
+  const targets = [{ url_path: null, title: hass.localize?.("panel.states") || "Overview", mode: "storage" }]
+    .concat(list.filter((d) => d.mode !== "yaml"));
+  const found = [];
+  for (const d of targets) {
+    let config;
+    try {
+      config = await hass.callWS({ type: "lovelace/config", url_path: d.url_path, force: false });
+    } catch (e) {
+      continue; // auto-generated or unreadable
+    }
+    if (!config || config.strategy || !Array.isArray(config.views)) continue;
+    const views = config.views
+      .map((v, i) => ({ i, title: v.title || v.path || `#${i + 1}`, has: v.background != null && v.background !== "" }))
+      .filter((v) => v.has);
+    const top = config.background != null && config.background !== "";
+    if (views.length || top) found.push({ url_path: d.url_path, title: d.title || d.url_path || "Overview", views, top });
+  }
+  return found;
+}
+
+async function readBackups(hass) {
+  try {
+    const r = await hass.connection.sendMessagePromise({ type: "frontend/get_user_data", key: BACKUP_KEY });
+    return r?.value || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function writeBackups(hass, value) {
+  await hass.connection.sendMessagePromise({ type: "frontend/set_user_data", key: BACKUP_KEY, value });
+}
+
+async function useGlassOn(hass, url_path) {
+  const config = await hass.callWS({ type: "lovelace/config", url_path, force: true });
+  const saved = { top: config.background ?? null, views: {}, at: new Date().toISOString() };
+  const next = { ...config, views: config.views.map((v, i) => {
+    if (v.background == null) return v;
+    saved.views[viewKey(v, i)] = v.background;
+    const { background, ...rest } = v;
+    return rest;
+  }) };
+  delete next.background;
+  const backups = await readBackups(hass);
+  backups[url_path ?? "_default"] = saved;
+  await writeBackups(hass, backups);
+  await hass.callWS({ type: "lovelace/config/save", url_path, config: next });
+}
+
+async function undoGlassOn(hass, url_path) {
+  const backups = await readBackups(hass);
+  const key = url_path ?? "_default";
+  const saved = backups[key];
+  if (!saved) return;
+  const config = await hass.callWS({ type: "lovelace/config", url_path, force: true });
+  const next = { ...config, views: config.views.map((v, i) => {
+    const bg = saved.views[viewKey(v, i)];
+    return bg != null ? { ...v, background: bg } : v;
+  }) };
+  if (saved.top != null) next.background = saved.top;
+  await hass.callWS({ type: "lovelace/config/save", url_path, config: next });
+  delete backups[key];
+  await writeBackups(hass, backups);
+}
+
 /* ---------- The panel ---------- */
 
 class GlassStudioPanel extends HTMLElement {
@@ -439,6 +536,7 @@ class GlassStudioPanel extends HTMLElement {
     this._editing = null;
     this._busy = false;
     this._error = "";
+    this._dash = null; // { items, backups, busy, error }
   }
 
   set hass(h) {
@@ -461,6 +559,59 @@ class GlassStudioPanel extends HTMLElement {
   connectedCallback() {
     this._off = window.__glassStudio.on(() => (this._dragging ? this._live() : this._render()));
     this._render();
+    this._scan();
+  }
+
+  async _scan() {
+    if (!this._hass) return setTimeout(() => this._scan(), 300);
+    const [items, backups] = await Promise.all([scanDashboards(this._hass), readBackups(this._hass)]);
+    this._dash = { items, backups, busy: null, error: "" };
+    this._render();
+  }
+
+  async _dashAction(kind, url_path) {
+    const t = this.t;
+    this._dash.busy = url_path ?? "_default";
+    this._dash.error = "";
+    this._render();
+    try {
+      if (kind === "fix") await useGlassOn(this._hass, url_path);
+      else if (kind === "undo") await undoGlassOn(this._hass, url_path);
+      else if (kind === "all") for (const d of this._dash.items) await useGlassOn(this._hass, d.url_path);
+    } catch (e) {
+      console.error("Glass Studio dashboard", e);
+      this._dash.error = `${t.dashError}: ${e.message || e.code || e}`;
+    }
+    await this._scan();
+  }
+
+  _dashCard() {
+    const d = this._dash;
+    if (!d) return "";
+    const t = this.t;
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const keyOf = (u) => u ?? "_default";
+    const undoKeys = Object.keys(d.backups || {}).filter((k) => !d.items.some((i) => keyOf(i.url_path) === k));
+    if (!d.items.length && !undoKeys.length && !d.error) return "";
+    const admin = !!this._hass.user?.is_admin;
+    const rows = d.items.map((i) => {
+      const parts = [];
+      if (i.top) parts.push(t.dashWhole);
+      if (i.views.length) parts.push(t.dashViews(i.views.length));
+      const busy = d.busy === keyOf(i.url_path);
+      return `<div class="drow"><div><b>${esc(i.title)}</b><span class="muted">${esc(parts.join(" · "))}</span></div>
+        ${admin ? `<button data-dash="fix" data-url="${esc(keyOf(i.url_path))}" ${d.busy ? "disabled" : ""}>${busy ? "…" : t.dashFix}</button>` : ""}</div>`;
+    }).join("");
+    const undo = undoKeys.map((k) => `<div class="drow"><div><b>${esc(k === "_default" ? "Overview" : k)}</b><span class="muted">${t.dashUndoText}</span></div>
+        ${admin ? `<button class="ghost" data-dash="undo" data-url="${esc(k)}" ${d.busy ? "disabled" : ""}>${d.busy === k ? "…" : t.dashUndo}</button>` : ""}</div>`).join("");
+    return `<div class="card full">
+      <h2>${t.dashTitle}</h2>
+      ${d.items.length ? `<p class="sub">${t.dashIntro}</p>` : ""}
+      ${!admin && d.items.length ? `<p class="sub" style="margin-top:6px">${t.dashAdmin}</p>` : ""}
+      <div class="dlist">${rows}${undo}</div>
+      ${admin && d.items.length > 1 ? `<div class="foot"><span></span><button data-dash="all" ${d.busy ? "disabled" : ""}>${t.dashFixAll}</button></div>` : ""}
+      ${d.error ? `<div class="err">${esc(d.error)}</div>` : ""}
+    </div>`;
   }
   disconnectedCallback() {
     this._off?.();
@@ -549,7 +700,7 @@ class GlassStudioPanel extends HTMLElement {
   _css() {
     return `
       :host { display:block; min-height:100vh; background: var(--lovelace-background, var(--primary-background-color)); color: var(--primary-text-color); font-family: var(--ha-font-family-body, Roboto, sans-serif); }
-      .top { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:8px; height:var(--header-height,56px); padding:0 12px; padding-top: env(safe-area-inset-top); background: var(--app-header-background-color); backdrop-filter: var(--app-header-backdrop-filter, blur(14px)); -webkit-backdrop-filter: var(--app-header-backdrop-filter, blur(14px)); color: var(--app-header-text-color, var(--primary-text-color)); }
+      .top { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:8px; height:var(--header-height,56px); padding:0 12px; background: var(--app-header-background-color); backdrop-filter: var(--app-header-backdrop-filter, blur(14px)); -webkit-backdrop-filter: var(--app-header-backdrop-filter, blur(14px)); color: var(--app-header-text-color, var(--primary-text-color)); }
       .top h1 { font-size: 20px; font-weight: 500; margin:0; flex:1; }
       .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; display:grid; gap:16px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:start; }
       @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
@@ -567,7 +718,7 @@ class GlassStudioPanel extends HTMLElement {
       .seg button:disabled { opacity:.45; cursor:default; }
       .row { display:flex; align-items:center; gap:12px; margin: 10px 0; flex-wrap: wrap; }
       .row label { flex:1; font-size:14px; min-width: 160px; }
-      .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+      .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
       .tile { position:relative; aspect-ratio: 16/10; border-radius: 14px; overflow:hidden; cursor:pointer; background: rgb(127 127 127 / .2) center / cover no-repeat; outline: 2px solid transparent; outline-offset: 2px; transition: transform .15s ease, outline-color .15s ease; border:0; padding:0; }
       .tile:hover { transform: translateY(-1px); }
       .tile.sel { outline-color: var(--primary-color); }
@@ -576,8 +727,17 @@ class GlassStudioPanel extends HTMLElement {
       .tile.add { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; font-size:13px; color: var(--primary-text-color); background: rgb(127 127 127 / .12); border: 1.5px dashed rgb(127 127 127 / .5); }
       .tile.add .plus { font-size: 26px; line-height: 1; }
       .err { color: var(--error-color); font-size: 13px; margin-top: 8px; }
-      input[type=range] { flex: 1.4; min-width: 160px; accent-color: var(--primary-color); }
-      .val { width: 48px; text-align:right; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 13px; }
+      .slider { margin: 12px 0 14px; }
+      .sl-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; margin-bottom: 4px; }
+      input[type=range] { width: 100%; margin: 0; accent-color: var(--primary-color); }
+      .val { font-variant-numeric: tabular-nums; color: var(--secondary-text-color); font-size: 13px; white-space: nowrap; }
+      .row label { min-width: 0; }
+      .dlist { display:grid; gap:8px; margin-top: 12px; }
+      .drow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 10px 12px; border-radius: 14px; background: rgb(127 127 127 / .1); }
+      .drow b { display:block; font-size:14px; font-weight:600; }
+      .drow .muted { display:block; margin-top:2px; }
+      .drow button { flex:none; }
+      button:disabled { opacity:.5; cursor:default; }
       .switch { position:relative; width:44px; height:26px; flex:none; }
       .switch input { opacity:0; width:100%; height:100%; margin:0; position:absolute; cursor:pointer; z-index:1; }
       .switch span { position:absolute; inset:0; border-radius: 13px; background: rgb(127 127 127 / .35); transition: background .15s; }
@@ -635,6 +795,7 @@ class GlassStudioPanel extends HTMLElement {
       <div class="top"><ha-menu-button></ha-menu-button><h1>${t.title}</h1><span class="muted">v${VERSION}</span></div>
       <div class="wrap">
         ${glassOn ? "" : `<div class="card full banner"><p>${esc(t.themeOff(this.app.activeTheme()))}</p><button id="useTheme">${t.useTheme}</button></div>`}
+        ${this._dashCard()}
         <div class="card">
           <h2>${t.preview}</h2>
           <div class="preview" style="--pv-bg:${esc(pvBg || "var(--lovelace-background)")};--pv-surface:${surface};--pv-blur:${s.blur}px;--pv-sat:${s.saturate};--primary-text-color:${pvText};--secondary-text-color:${pvText}">
@@ -653,12 +814,12 @@ class GlassStudioPanel extends HTMLElement {
 
         <div class="card">
           <h2>${t.glass}</h2>
-          <div class="row"><label>${t.blur}</label><input type="range" id="blur" min="0" max="40" step="1" value="${s.blur}"><span class="val">${s.blur}px</span></div>
-          <div class="row"><label>${t.tint}</label><input type="range" id="tint" min="0" max="1" step="0.01" value="${s.tint}"><span class="val">${pct(s.tint)}</span></div>
-          <div class="row"><label>${t.saturate}</label><input type="range" id="saturate" min="1" max="2.5" step="0.05" value="${s.saturate}"><span class="val">${pct(s.saturate)}</span></div>
+          <div class="slider"><div class="sl-head"><label for="blur">${t.blur}</label><span class="val" data-val="blur">${s.blur}px</span></div><input type="range" id="blur" min="0" max="40" step="1" value="${s.blur}"></div>
+          <div class="slider"><div class="sl-head"><label for="tint">${t.tint}</label><span class="val" data-val="tint">${pct(s.tint)}</span></div><input type="range" id="tint" min="0" max="1" step="0.01" value="${s.tint}"></div>
+          <div class="slider"><div class="sl-head"><label for="saturate">${t.saturate}</label><span class="val" data-val="saturate">${pct(s.saturate)}</span></div><input type="range" id="saturate" min="1" max="2.5" step="0.05" value="${s.saturate}"></div>
           <h2 style="margin-top:18px">${t.readability}</h2>
           <div class="row"><label>${t.autoDim}</label><div class="switch"><input type="checkbox" id="autoDim" ${s.autoDim ? "checked" : ""}><span></span></div></div>
-          ${s.autoDim ? "" : `<div class="row"><label>${t.dim}</label><input type="range" id="dim" min="-0.7" max="0.7" step="0.01" value="${s.dim}"><span class="val">${Math.round(s.dim * 100)}</span></div>`}
+          ${s.autoDim ? "" : `<div class="slider"><div class="sl-head"><label for="dim">${t.dim}</label><span class="val" data-val="dim">${Math.round(s.dim * 100)}</span></div><input type="range" id="dim" min="-0.7" max="0.7" step="0.01" value="${s.dim}"></div>`}
           <h2 style="margin-top:18px">${t.accent}</h2>
           <div class="accentrow">
             <div class="seg">
@@ -704,7 +865,7 @@ class GlassStudioPanel extends HTMLElement {
     }
     const label = { blur: `${s.blur}px`, tint: `${Math.round(s.tint * 100)}%`, saturate: `${Math.round(s.saturate * 100)}%`, dim: `${Math.round(s.dim * 100)}` };
     for (const [id, text] of Object.entries(label)) {
-      const v = this.shadowRoot.querySelector("#" + id)?.nextElementSibling;
+      const v = this.shadowRoot.querySelector(`[data-val="${id}"]`);
       if (v) v.textContent = text;
     }
   }
@@ -757,6 +918,10 @@ class GlassStudioPanel extends HTMLElement {
     }
     $("#file")?.addEventListener("change", (e) => this._upload(e.target.files?.[0]));
     $("#useTheme")?.addEventListener("click", () => this._useTheme());
+    $$("[data-dash]").forEach((el) => el.addEventListener("click", () => {
+      const u = el.dataset.url;
+      this._dashAction(el.dataset.dash, u === undefined || u === "_default" ? null : u);
+    }));
     $("#reset")?.addEventListener("click", () => this._update({
       blur: DEFAULTS.blur, tint: DEFAULTS.tint, saturate: DEFAULTS.saturate, autoDim: true, dim: 0, accent: "auto",
     }));
