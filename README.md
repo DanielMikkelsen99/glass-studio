@@ -22,7 +22,7 @@ A glass theme for Home Assistant where every user picks their own background: ch
   - **An accent colour taken from the background**, or the theme default, or one you pick
 - **Finds dashboards that hide your background.** A view or dashboard with its own `background` setting covers the theme. The panel lists them, and an administrator can switch each one to the Glass background with one tap. The old background is saved, so **Undo** puts it back.
 - **Per user**: settings are stored in your Home Assistant user profile and follow you to every device. A wall tablet can use its own user with its own background.
-- **No dependencies.** If [card-mod](https://github.com/thomasloven/lovelace-card-mod) is installed, the theme uses it to keep drop-down menus inside cards correctly aligned. [Bubble Card](https://github.com/Clooos/Bubble-Card) is styled too.
+- **No dependencies.** Glass Studio draws the glass on its own layer behind each card, so drop-down menus inside cards stay aligned without [card-mod](https://github.com/thomasloven/lovelace-card-mod). If you use card-mod for your own styling, it keeps working: a card's own `card_mod` styles always win. [Bubble Card](https://github.com/Clooos/Bubble-Card) is styled too.
 
 ![The Glass panel](images/panel.png)
 

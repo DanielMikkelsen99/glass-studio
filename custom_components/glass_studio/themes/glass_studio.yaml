@@ -92,52 +92,14 @@ Glass Studio:
       bubble-border: '0.5px solid rgb(255 255 255 / 0.55)'
       bubble-box-shadow: 'var(--gs-card-depth)'
 
-      # ---------- card-mod (optional, sharper glass when installed) ----------
-      card-mod-theme: 'Glass Studio'
-      card-mod-card: &gs-card-mod |
-        ha-card {
-          position: relative;
-          isolation: isolate;
-          background: transparent !important;
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-        }
-        /* Glass lives on a pseudo layer, so fixed menus inside cards stay aligned. */
-        ha-card::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          border-radius: inherit;
-          pointer-events: none;
-          background: var(--gs-card-surface);
-          backdrop-filter: var(--ha-card-backdrop-filter);
-          -webkit-backdrop-filter: var(--ha-card-backdrop-filter);
-        }
-        :host(hui-heading-card) ha-card,
-        :host(hui-markdown-card) ha-card.text-only,
-        ha-card.text-only,
-        :host(mushroom-title-card) ha-card,
-        :host(mushroom-chips-card) ha-card,
-        :host(bubble-card) ha-card,
-        :host(.type-custom-bubble-card) ha-card {
-          box-shadow: none !important;
-          border: none !important;
-        }
-        :host(hui-heading-card) ha-card::before,
-        :host(hui-markdown-card) ha-card.text-only::before,
-        ha-card.text-only::before,
-        :host(mushroom-title-card) ha-card::before,
-        :host(mushroom-chips-card) ha-card::before,
-        :host(bubble-card) ha-card::before,
-        :host(.type-custom-bubble-card) ha-card::before {
-          content: none !important;
-        }
-        .bubble-container {
-          backdrop-filter: var(--ha-card-backdrop-filter);
-          -webkit-backdrop-filter: var(--ha-card-backdrop-filter);
-          box-shadow: var(--gs-card-highlight), var(--bubble-box-shadow);
-        }
+      # ---------- Glass layer (drawn by glass-studio.js, no card-mod needed) ----------
+      # The script puts the glass on a layer behind each card, so menus inside
+      # cards stay aligned. Without the script, the native glass above is used.
+      gs-host-background: 'transparent'
+      gs-host-filter: 'none'
+      gs-layer-background: 'var(--gs-card-surface)'
+      gs-layer-filter: 'var(--ha-card-backdrop-filter)'
+      gs-isolation: 'isolate'
 
     dark:
       # ---------- Background ----------
@@ -221,6 +183,9 @@ Glass Studio:
       bubble-border: '0.5px solid rgb(255 255 255 / 0.12)'
       bubble-box-shadow: 'var(--gs-card-depth)'
 
-      # ---------- card-mod ----------
-      card-mod-theme: 'Glass Studio'
-      card-mod-card: *gs-card-mod
+      # ---------- Glass layer (drawn by glass-studio.js) ----------
+      gs-host-background: 'transparent'
+      gs-host-filter: 'none'
+      gs-layer-background: 'var(--gs-card-surface)'
+      gs-layer-filter: 'var(--ha-card-backdrop-filter)'
+      gs-isolation: 'isolate'

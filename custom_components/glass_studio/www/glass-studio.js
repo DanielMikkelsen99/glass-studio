@@ -9,7 +9,7 @@
  *  2. <glass-studio-panel> is the "Glass" sidebar panel where the user picks a
  *     background, uploads their own and tunes the glass.
  */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const BASE = "/glass_studio";
 const THEME_NAME = "Glass Studio";
 const USER_KEY = "glass_studio";
@@ -327,8 +327,100 @@ class GlassApplier {
   }
 }
 
+/* ---------- Glass layer inside cards (what card-mod used to do for the theme) ----------
+ * One shared stylesheet is adopted into the shadow root of every ha-card (and
+ * Bubble Card). Every value comes from a --gs-* variable that only the Glass
+ * Studio theme defines, so other themes fall back to Home Assistant's own look.
+ * Rules have no !important: a card's own card_mod styles still win.
+ */
+const GLASS_LAYERS = {
+  "ha-card": `
+    :host {
+      background: var(--gs-host-background, var(--ha-card-background, var(--card-background-color, white)));
+      backdrop-filter: var(--gs-host-filter, var(--ha-card-backdrop-filter, none));
+      -webkit-backdrop-filter: var(--gs-host-filter, var(--ha-card-backdrop-filter, none));
+      isolation: var(--gs-isolation, auto);
+    }
+    :host::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+      background: var(--gs-layer-background, transparent);
+      backdrop-filter: var(--gs-layer-filter, none);
+      -webkit-backdrop-filter: var(--gs-layer-filter, none);
+    }
+    :host(.text-only), :host(.gs-plain) {
+      background: transparent;
+      box-shadow: none;
+      border-color: transparent;
+    }
+    :host(.text-only)::before, :host(.gs-plain)::before { content: none; }
+  `,
+  "bubble-card": `
+    .bubble-container {
+      backdrop-filter: var(--gs-layer-filter, none);
+      -webkit-backdrop-filter: var(--gs-layer-filter, none);
+    }
+  `,
+};
+// Cards whose ha-card is a bare label, not a surface.
+const PLAIN_HOSTS = new Set(["HUI-HEADING-CARD", "MUSHROOM-TITLE-CARD", "MUSHROOM-CHIPS-CARD", "BUBBLE-CARD"]);
+
+function installGlassLayers() {
+  if (window.__glassStudioLayers) return;
+  window.__glassStudioLayers = true;
+  let supported = true;
+  try {
+    new CSSStyleSheet().replaceSync("a{}");
+  } catch (e) {
+    supported = false; // very old browsers: the theme's native glass is used instead
+  }
+  if (!supported) return;
+  for (const [tag, css] of Object.entries(GLASS_LAYERS)) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const adopt = (el) => {
+      const root = el.shadowRoot;
+      if (!root || root.adoptedStyleSheets.includes(sheet)) return;
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+      if (tag === "ha-card") {
+        const host = el.getRootNode()?.host;
+        if (host && PLAIN_HOSTS.has(host.tagName)) el.classList.add("gs-plain");
+        // ha-card needs a positioned box for the layer; keep the card's own if it has one.
+        if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      }
+    };
+    customElements.whenDefined(tag).then(() => {
+      const cls = customElements.get(tag);
+      const proto = cls.prototype;
+      if (proto.__gsPatched) return;
+      proto.__gsPatched = true;
+      const orig = proto.connectedCallback;
+      proto.connectedCallback = function (...args) {
+        const r = orig ? orig.apply(this, args) : undefined;
+        // Lit creates the shadow root in connectedCallback; render may finish a tick later.
+        adopt(this);
+        if (!this.shadowRoot) Promise.resolve().then(() => adopt(this));
+        return r;
+      };
+      // Cards already on screen before the patch.
+      const walk = (root) => {
+        for (const el of root.querySelectorAll("*")) {
+          if (el.localName === tag) adopt(el);
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      walk(document);
+    });
+  }
+}
+
 if (!window.__glassStudio) {
   window.__glassStudio = new GlassApplier();
+  installGlassLayers();
   console.info(
     `%c GLASS STUDIO %c v${VERSION} `,
     "background:linear-gradient(90deg,#7b5cff,#1fb5c9);color:#fff;border-radius:4px 0 0 4px;padding:2px 4px",

@@ -1,7 +1,7 @@
 """Constants for Glass Studio."""
 
 DOMAIN = "glass_studio"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 URL_BASE = "/glass_studio"
 JS_FILE = "glass-studio.js"
