@@ -1,14 +1,14 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.png">
-  <img src="images/logo.png" alt="Glass Studio" height="96">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DanielMikkelsen99/glass-studio/main/images/logo-dark.png">
+  <img src="https://raw.githubusercontent.com/DanielMikkelsen99/glass-studio/main/images/logo.png" alt="Glass Studio" height="96">
 </picture>
 
 # Glass Studio for Home Assistant
 
 A glass theme for Home Assistant where every user picks their own background: choose one of ten built-in wallpapers made for glass, or upload your own photo. The glass adapts to the background, so text stays readable on light and dark images.
 
-![Dashboard in dark mode](images/dashboard-dark.png)
-![Dashboard in light mode](images/dashboard-light.png)
+![Dashboard in dark mode](https://raw.githubusercontent.com/DanielMikkelsen99/glass-studio/main/images/dashboard-dark.png)
+![Dashboard in light mode](https://raw.githubusercontent.com/DanielMikkelsen99/glass-studio/main/images/dashboard-light.png)
 
 ## Features
 
@@ -24,7 +24,7 @@ A glass theme for Home Assistant where every user picks their own background: ch
 - **Per user**: settings are stored in your Home Assistant user profile and follow you to every device. A wall tablet can use its own user with its own background.
 - **No dependencies.** Glass Studio draws the glass on its own layer behind each card, so drop-down menus inside cards stay aligned without [card-mod](https://github.com/thomasloven/lovelace-card-mod). If you use card-mod for your own styling, it keeps working: a card's own `card_mod` styles always win. [Bubble Card](https://github.com/Clooos/Bubble-Card) is styled too.
 
-![The Glass panel](images/panel.png)
+![The Glass panel](https://raw.githubusercontent.com/DanielMikkelsen99/glass-studio/main/images/panel.png)
 
 ## Installation
 
