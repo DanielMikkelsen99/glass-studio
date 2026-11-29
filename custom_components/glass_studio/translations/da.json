@@ -1,0 +1,11 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glass Studio",
+        "description": "Tilføjer Glass Studio-temaet og et Glass-panel i sidebaren, hvor hver bruger vælger baggrund, blur og tone."
+      }
+    },
+    "abort": { "single_instance_allowed": "Glass Studio er allerede sat op." }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "domain": "glass_studio",
+  "name": "Glass Studio",
+  "codeowners": ["@DanielMikkelsen99"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "image_upload"],
+  "documentation": "https://github.com/DanielMikkelsen99/glass-studio",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/DanielMikkelsen99/glass-studio/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

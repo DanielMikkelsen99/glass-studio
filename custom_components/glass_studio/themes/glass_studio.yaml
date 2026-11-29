@@ -1,0 +1,226 @@
+# Glass Studio theme for Home Assistant
+# Part of the Glass Studio integration: https://github.com/DanielMikkelsen99/glass-studio
+#
+# This file is installed into <config>/themes/glass_studio/ by the integration and
+# is overwritten on every update. Do not edit it here; change background, blur,
+# tint and accent from the "Glass" panel in the sidebar instead.
+#
+# The --gs-* variables are set per user by glass-studio.js. Every value below has
+# a fallback, so the theme still looks right if the script has not loaded yet.
+
+Glass Studio:
+  modes:
+    light:
+      # ---------- Background ----------
+      lovelace-background: 'var(--gs-background, center / cover no-repeat fixed linear-gradient(135deg, #efe6ff 0%, #ffd6ea 45%, #cfe0ff 100%))'
+      primary-background-color: 'rgb(241, 242, 247)'
+      secondary-background-color: 'rgb(255 255 255 / 0.55)'
+      clear-background-color: 'rgb(255 255 255 / 0.7)'
+
+      # ---------- Glass ----------
+      gs-card-surface: 'rgb(255 255 255 / calc(0.16 + var(--gs-tint, 0.5) * 0.44))'
+      gs-card-highlight: 'inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 0 0 0.5px rgb(255 255 255 / 0.35)'
+      gs-card-depth: '0 10px 30px rgb(20 24 45 / 0.12), 0 2px 6px rgb(20 24 45 / 0.06)'
+      gs-popup-surface: 'rgb(250 250 253 / calc(0.55 + var(--gs-tint, 0.5) * 0.3))'
+      gs-menu-surface: 'rgb(250, 250, 253)'
+      gs-control-surface: 'rgb(255 255 255 / 0.45)'
+      ha-card-background: 'var(--gs-card-surface)'
+      ha-card-backdrop-filter: 'blur(var(--gs-blur, 18px)) saturate(var(--gs-saturate, 1.6))'
+      ha-card-border-color: 'rgb(255 255 255 / 0.55)'
+      ha-card-border-width: '0.5px'
+      ha-card-border-radius: '20px'
+      ha-card-box-shadow: 'var(--gs-card-highlight), var(--gs-card-depth)'
+      card-background-color: 'var(--gs-menu-surface)'
+
+      # ---------- Text & icons ----------
+      primary-text-color: 'rgb(17 20 38 / 0.94)'
+      secondary-text-color: 'rgb(17 20 38 / 0.66)'
+      disabled-text-color: 'rgb(17 20 38 / 0.38)'
+      text-primary-color: 'rgb(255, 255, 255)'
+      text-light-primary-color: 'rgb(17, 20, 38)'
+      state-icon-color: 'rgb(17 20 38 / 0.82)'
+      paper-item-icon-color: 'rgb(17 20 38 / 0.82)'
+      divider-color: 'rgb(17 20 38 / 0.10)'
+
+      # ---------- Accent (follows the background unless set by hand) ----------
+      primary-color: 'var(--gs-accent, rgb(98, 92, 230))'
+      accent-color: 'var(--gs-accent, rgb(98, 92, 230))'
+      dark-primary-color: 'var(--gs-accent, rgb(98, 92, 230))'
+      light-primary-color: 'var(--gs-accent-soft, rgb(190, 186, 245))'
+      state-active-color: 'var(--gs-accent, rgb(98, 92, 230))'
+      switch-checked-color: 'var(--gs-accent, rgb(98, 92, 230))'
+      success-color: 'rgb(46, 170, 105)'
+      warning-color: 'rgb(232, 160, 20)'
+      error-color: 'rgb(220, 70, 90)'
+      info-color: 'rgb(60, 130, 230)'
+
+      # ---------- Header & sidebar ----------
+      app-header-background-color: 'rgb(255 255 255 / 0.18)'
+      app-header-backdrop-filter: 'blur(14px) saturate(1.5)'
+      app-header-text-color: 'rgb(17 20 38 / 0.94)'
+      app-header-edit-background-color: 'rgb(255 255 255 / 0.55)'
+      app-header-edit-text-color: 'rgb(17 20 38 / 0.94)'
+      sidebar-background-color: 'rgb(246, 247, 251)'
+      sidebar-text-color: 'rgb(17 20 38 / 0.78)'
+      sidebar-icon-color: 'rgb(17 20 38 / 0.62)'
+      sidebar-selected-text-color: 'var(--primary-color)'
+      sidebar-selected-icon-color: 'var(--primary-color)'
+
+      # ---------- Dialogs, menus & bottom sheets ----------
+      ha-dialog-surface-background: 'var(--gs-popup-surface)'
+      ha-dialog-surface-backdrop-filter: 'blur(28px) saturate(1.6)'
+      ha-bottom-sheet-surface-background: 'var(--gs-popup-surface)'
+      ha-bottom-sheet-surface-backdrop-filter: 'blur(28px) saturate(1.6)'
+      mdc-dialog-scrim-color: 'rgb(10 12 24 / 0.32)'
+      dialog-box-shadow: '0 24px 60px rgb(20 24 45 / 0.22)'
+      paper-dialog-background-color: 'var(--gs-menu-surface)'
+
+      # ---------- Inputs ----------
+      ha-color-form-background: 'rgb(255 255 255 / 0.4)'
+      ha-color-form-background-hover: 'rgb(255 255 255 / 0.55)'
+      mdc-text-field-fill-color: 'rgb(255 255 255 / 0.4)'
+      mdc-select-fill-color: 'rgb(255 255 255 / 0.4)'
+      input-fill-color: 'rgb(255 255 255 / 0.4)'
+
+      # ---------- Bubble Card ----------
+      bubble-main-background-color: 'var(--gs-card-surface)'
+      bubble-secondary-background-color: 'rgb(255 255 255 / 0.35)'
+      bubble-icon-background-color: 'rgb(255 255 255 / 0.45)'
+      bubble-pop-up-background-color: 'var(--gs-popup-surface)'
+      bubble-backdrop-background-color: 'rgb(10 12 24 / 0.25)'
+      bubble-border-radius: '20px'
+      bubble-border: '0.5px solid rgb(255 255 255 / 0.55)'
+      bubble-box-shadow: 'var(--gs-card-depth)'
+
+      # ---------- card-mod (optional, sharper glass when installed) ----------
+      card-mod-theme: 'Glass Studio'
+      card-mod-card: &gs-card-mod |
+        ha-card {
+          position: relative;
+          isolation: isolate;
+          background: transparent !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+        /* Glass lives on a pseudo layer, so fixed menus inside cards stay aligned. */
+        ha-card::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          border-radius: inherit;
+          pointer-events: none;
+          background: var(--gs-card-surface);
+          backdrop-filter: var(--ha-card-backdrop-filter);
+          -webkit-backdrop-filter: var(--ha-card-backdrop-filter);
+        }
+        :host(hui-heading-card) ha-card,
+        :host(hui-markdown-card) ha-card.text-only,
+        ha-card.text-only,
+        :host(mushroom-title-card) ha-card,
+        :host(mushroom-chips-card) ha-card,
+        :host(bubble-card) ha-card,
+        :host(.type-custom-bubble-card) ha-card {
+          box-shadow: none !important;
+          border: none !important;
+        }
+        :host(hui-heading-card) ha-card::before,
+        :host(hui-markdown-card) ha-card.text-only::before,
+        ha-card.text-only::before,
+        :host(mushroom-title-card) ha-card::before,
+        :host(mushroom-chips-card) ha-card::before,
+        :host(bubble-card) ha-card::before,
+        :host(.type-custom-bubble-card) ha-card::before {
+          content: none !important;
+        }
+        .bubble-container {
+          backdrop-filter: var(--ha-card-backdrop-filter);
+          -webkit-backdrop-filter: var(--ha-card-backdrop-filter);
+          box-shadow: var(--gs-card-highlight), var(--bubble-box-shadow);
+        }
+
+    dark:
+      # ---------- Background ----------
+      lovelace-background: 'var(--gs-background, center / cover no-repeat fixed linear-gradient(135deg, #0b1530 0%, #2b1460 50%, #06243f 100%))'
+      primary-background-color: 'rgb(14, 16, 24)'
+      secondary-background-color: 'rgb(255 255 255 / 0.06)'
+      clear-background-color: 'rgb(20 22 32 / 0.7)'
+
+      # ---------- Glass ----------
+      gs-card-surface: 'rgb(22 24 36 / calc(0.12 + var(--gs-tint, 0.5) * 0.46))'
+      gs-card-highlight: 'inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.08)'
+      gs-card-depth: '0 12px 34px rgb(0 0 0 / 0.32), 0 2px 8px rgb(0 0 0 / 0.2)'
+      gs-popup-surface: 'rgb(24 26 38 / calc(0.6 + var(--gs-tint, 0.5) * 0.3))'
+      gs-menu-surface: 'rgb(30, 32, 44)'
+      gs-control-surface: 'rgb(255 255 255 / 0.08)'
+      ha-card-background: 'var(--gs-card-surface)'
+      ha-card-backdrop-filter: 'blur(var(--gs-blur, 18px)) saturate(var(--gs-saturate, 1.6))'
+      ha-card-border-color: 'rgb(255 255 255 / 0.12)'
+      ha-card-border-width: '0.5px'
+      ha-card-border-radius: '20px'
+      ha-card-box-shadow: 'var(--gs-card-highlight), var(--gs-card-depth)'
+      card-background-color: 'var(--gs-menu-surface)'
+
+      # ---------- Text & icons ----------
+      primary-text-color: 'rgb(255 255 255 / 0.95)'
+      secondary-text-color: 'rgb(255 255 255 / 0.68)'
+      disabled-text-color: 'rgb(255 255 255 / 0.38)'
+      text-primary-color: 'rgb(255, 255, 255)'
+      text-light-primary-color: 'rgb(255, 255, 255)'
+      state-icon-color: 'rgb(255 255 255 / 0.85)'
+      paper-item-icon-color: 'rgb(255 255 255 / 0.85)'
+      divider-color: 'rgb(255 255 255 / 0.10)'
+
+      # ---------- Accent ----------
+      primary-color: 'var(--gs-accent, rgb(140, 132, 255))'
+      accent-color: 'var(--gs-accent, rgb(140, 132, 255))'
+      dark-primary-color: 'var(--gs-accent, rgb(140, 132, 255))'
+      light-primary-color: 'var(--gs-accent-soft, rgb(70, 66, 140))'
+      state-active-color: 'var(--gs-accent, rgb(140, 132, 255))'
+      switch-checked-color: 'var(--gs-accent, rgb(140, 132, 255))'
+      success-color: 'rgb(80, 205, 135)'
+      warning-color: 'rgb(255, 190, 70)'
+      error-color: 'rgb(255, 105, 120)'
+      info-color: 'rgb(100, 165, 255)'
+
+      # ---------- Header & sidebar ----------
+      app-header-background-color: 'rgb(14 16 24 / 0.22)'
+      app-header-backdrop-filter: 'blur(14px) saturate(1.5)'
+      app-header-text-color: 'rgb(255 255 255 / 0.95)'
+      app-header-edit-background-color: 'rgb(30 32 44 / 0.7)'
+      app-header-edit-text-color: 'rgb(255 255 255 / 0.95)'
+      sidebar-background-color: 'rgb(18, 20, 30)'
+      sidebar-text-color: 'rgb(255 255 255 / 0.78)'
+      sidebar-icon-color: 'rgb(255 255 255 / 0.6)'
+      sidebar-selected-text-color: 'var(--primary-color)'
+      sidebar-selected-icon-color: 'var(--primary-color)'
+
+      # ---------- Dialogs, menus & bottom sheets ----------
+      ha-dialog-surface-background: 'var(--gs-popup-surface)'
+      ha-dialog-surface-backdrop-filter: 'blur(28px) saturate(1.6)'
+      ha-bottom-sheet-surface-background: 'var(--gs-popup-surface)'
+      ha-bottom-sheet-surface-backdrop-filter: 'blur(28px) saturate(1.6)'
+      mdc-dialog-scrim-color: 'rgb(0 0 0 / 0.45)'
+      dialog-box-shadow: '0 24px 60px rgb(0 0 0 / 0.5)'
+      paper-dialog-background-color: 'var(--gs-menu-surface)'
+
+      # ---------- Inputs ----------
+      ha-color-form-background: 'rgb(255 255 255 / 0.07)'
+      ha-color-form-background-hover: 'rgb(255 255 255 / 0.12)'
+      mdc-text-field-fill-color: 'rgb(255 255 255 / 0.07)'
+      mdc-select-fill-color: 'rgb(255 255 255 / 0.07)'
+      input-fill-color: 'rgb(255 255 255 / 0.07)'
+
+      # ---------- Bubble Card ----------
+      bubble-main-background-color: 'var(--gs-card-surface)'
+      bubble-secondary-background-color: 'rgb(255 255 255 / 0.08)'
+      bubble-icon-background-color: 'rgb(255 255 255 / 0.1)'
+      bubble-pop-up-background-color: 'var(--gs-popup-surface)'
+      bubble-backdrop-background-color: 'rgb(0 0 0 / 0.35)'
+      bubble-border-radius: '20px'
+      bubble-border: '0.5px solid rgb(255 255 255 / 0.12)'
+      bubble-box-shadow: 'var(--gs-card-depth)'
+
+      # ---------- card-mod ----------
+      card-mod-theme: 'Glass Studio'
+      card-mod-card: *gs-card-mod

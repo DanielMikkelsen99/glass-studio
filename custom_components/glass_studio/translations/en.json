@@ -1,0 +1,11 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Glass Studio",
+        "description": "Adds the Glass Studio theme and a Glass panel in the sidebar, where each user picks a background, blur and tint."
+      }
+    },
+    "abort": { "single_instance_allowed": "Glass Studio is already set up." }
+  }
+}
