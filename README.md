@@ -30,6 +30,10 @@ A glass theme for Home Assistant where every user picks their own background: ch
 
 ### HACS
 
+[![Open your Home Assistant instance and open this repository in the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=DanielMikkelsen99&repository=glass-studio&category=integration)
+
+Or by hand:
+
 1. HACS → ⋮ → **Custom repositories** → add `https://github.com/DanielMikkelsen99/glass-studio`, category **Integration**.
 2. Install **Glass Studio** and restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Glass Studio**.
