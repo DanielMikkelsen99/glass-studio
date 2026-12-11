@@ -19,6 +19,11 @@ jobs:
           grep -q "\"version\": \"$TAG\"" custom_components/glass_studio/manifest.json || { echo "manifest.json version != $GITHUB_REF_NAME"; exit 1; }
           grep -q "VERSION = \"$TAG\"" custom_components/glass_studio/const.py || { echo "const.py VERSION != $GITHUB_REF_NAME"; exit 1; }
           grep -q "const VERSION = \"$TAG\"" custom_components/glass_studio/www/glass-studio.js || { echo "glass-studio.js VERSION != $GITHUB_REF_NAME"; exit 1; }
+      - name: Zip the integration for HACS (counted as a download on each install)
+        run: |
+          cd custom_components/glass_studio
+          zip -r "$GITHUB_WORKSPACE/glass_studio.zip" . -x '*__pycache__*'
       - uses: softprops/action-gh-release@v2
         with:
+          files: glass_studio.zip
           generate_release_notes: true
